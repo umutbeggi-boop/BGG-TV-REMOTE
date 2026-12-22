@@ -11,6 +11,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        packaging {
+    resources {
+        excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+    }
+}
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {
