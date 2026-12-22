@@ -1,374 +1,146 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kumanda</title>
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TV Kumanda</title>
 <style>
-:root{--bg:#0e1014;--card:#171a21;--card2:#202530;--line:#2a2f3a;--ink:#eef1f6;--mute:#8d96a7;--acc:#4cc9a7;--accink:#04231b;--bad:#ff6b6b;color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#f1f3f7;--card:#fff;--card2:#eef1f6;--line:#dde2ea;--ink:#171b22;--mute:#667085;--acc:#0f9d7a;--accink:#fff;color-scheme:light}}
+:root{--bg:#031a0e;--card:#0a3a22;--bd:#1f7a47;--tx:#e8fff0;--mut:#9ad8b3;--ac:#047857}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-main{max-width:460px;margin:0 auto;padding:12px 14px}
-[hidden]{display:none!important}
-header{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px}
-h1{font-size:1.2rem;margin:0;font-weight:650;letter-spacing:.01em}
-.pill{font-size:.78rem;padding:5px 11px;border-radius:99px;background:var(--card2);color:var(--mute);border:1px solid var(--line);max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill.ok{color:var(--acc);border-color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
-.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.ch h2{font-size:.82rem;margin:0;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);font-weight:600}
-button,select,input{font:inherit;color:var(--ink)}
-button{background:var(--card2);border:1px solid var(--line);border-radius:14px;min-height:50px;padding:10px;cursor:pointer;transition:transform .08s,background .15s}
-button:active{transform:scale(.96);background:var(--line)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
-.link{background:none;border:0;min-height:0;padding:4px 6px;color:var(--acc);font-size:.85rem}
-input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stack{display:grid;gap:9px}
-.pwr{background:var(--acc);color:var(--accink);border:0;font-weight:650}
-.pwr.off{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-.rock{display:grid;grid-template-rows:1fr auto 1fr;gap:6px}
-.rock span{text-align:center;font-size:.72rem;color:var(--mute);letter-spacing:.08em}
-.rock button{font-size:1.25rem}
-.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:250px;margin:14px auto 4px}
-.dpad button{min-height:62px;font-size:1.05rem}
-.dpad .ok{background:var(--acc);color:var(--accink);border:0;font-weight:650;border-radius:50%}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;min-height:92px}
-.mono{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:.95rem}
-.tile small{font-size:.74rem;color:var(--mute);text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--bad);color:#fff;font-size:.8rem;display:grid;place-items:center;line-height:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:99px;position:relative}
-.chip b{min-width:30px;height:30px;border-radius:99px;display:grid;place-items:center;background:var(--acc);color:var(--accink);font-size:.8rem;padding:0 6px}
-.add{display:grid;grid-template-columns:70px 1fr auto;gap:8px;margin-top:10px}
-.add button{min-height:46px}
-.empty{color:var(--mute);font-size:.85rem;margin:2px 2px 0}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;z-index:5}
-nav button{border:0;background:none;min-height:48px;color:var(--mute);font-weight:600}
-nav button[aria-pressed="true"]{color:var(--acc);background:var(--card2)}
-#sheet{position:fixed;inset:0;background:#0009;z-index:9;display:flex;align-items:flex-end;justify-content:center}
-.sh{background:var(--card);width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:82%;overflow:auto}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px;min-height:46px}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:.88rem;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-.stage{position:relative;height:220px;border-radius:18px;overflow:hidden;background:#0b0907;border:1px solid var(--line)}
-.glow{position:absolute;left:50%;top:30px;width:280px;height:280px;margin-left:-140px;border-radius:50%;transition:opacity .35s,background .35s}
-.stage svg{position:absolute;inset:0;width:100%;height:100%}
-.sw{display:block;width:20px;height:20px;border-radius:50%;margin:0 auto 5px;border:1px solid #0004}
-input[type=range]{padding:0;accent-color:var(--acc);height:34px;border:0;background:none}
-.small{font-size:.8rem;color:var(--mute);margin:6px 2px 0}
-details summary{cursor:pointer;color:var(--mute);font-size:.85rem;padding:6px 2px}
-</style>
-</head>
-<body>
-<main>
-<header><span style="display:flex;align-items:center;gap:10px"><svg width="36" height="36" viewBox="0 0 108 108" aria-label="BGG" role="img"><rect width="108" height="108" rx="26" fill="#000"/><g transform="rotate(-45 54 54)"><path fill="#FF7A00" d="M40.6 58.5Q40.6 60.9 38.8 62.4Q37.1 63.8 34.1 63.8H25V44.3H33.8Q36.8 44.3 38.4 45.7Q40.1 47 40.1 49.3Q40.1 51.1 39.2 52.2Q38.3 53.3 36.8 53.8Q38.5 54.2 39.5 55.5Q40.6 56.8 40.6 58.5ZM29.8 52.2H32.9Q34 52.2 34.7 51.7Q35.3 51.2 35.3 50.2Q35.3 49.2 34.7 48.6Q34 48.1 32.9 48.1H29.8ZM35.8 57.8Q35.8 56.8 35.1 56.2Q34.4 55.7 33.2 55.7H29.8V60H33.2Q34.4 60 35.1 59.4Q35.8 58.9 35.8 57.8Z M56.2 50.5Q55.7 49.5 54.7 49Q53.7 48.5 52.4 48.5Q50.1 48.5 48.7 50Q47.3 51.5 47.3 54Q47.3 56.7 48.8 58.2Q50.2 59.7 52.8 59.7Q54.6 59.7 55.8 58.8Q57 58 57.5 56.3H51.5V52.8H61.8V57.2Q61.3 59 60 60.5Q58.8 62 56.8 63Q54.9 63.9 52.4 63.9Q49.6 63.9 47.3 62.7Q45 61.4 43.8 59.2Q42.5 56.9 42.5 54Q42.5 51.1 43.8 48.9Q45 46.6 47.3 45.3Q49.5 44.1 52.4 44.1Q55.9 44.1 58.3 45.8Q60.7 47.5 61.5 50.5Z M77.4 50.5Q76.9 49.5 75.9 49Q74.9 48.5 73.6 48.5Q71.3 48.5 69.9 50Q68.5 51.5 68.5 54Q68.5 56.7 70 58.2Q71.4 59.7 74 59.7Q75.7 59.7 76.9 58.8Q78.1 58 78.7 56.3H72.7V52.8H83V57.2Q82.5 59 81.2 60.5Q79.9 62 78 63Q76.1 63.9 73.6 63.9Q70.7 63.9 68.5 62.7Q66.2 61.4 64.9 59.2Q63.7 56.9 63.7 54Q63.7 51.1 64.9 48.9Q66.2 46.6 68.4 45.3Q70.7 44.1 73.6 44.1Q77.1 44.1 79.5 45.8Q81.9 47.5 82.7 50.5Z"/></g></svg><h1 id="ttl">TV Kumanda</h1></span><span class="pill" id="pill">Bağlı değil</span></header>
+body{margin:0;background:linear-gradient(180deg,#0a4a28,#031a0e);color:var(--tx);font:15px system-ui,sans-serif;min-height:100vh;padding:12px 12px 24px;user-select:none}
+h1{font-size:19px;margin:4px 0 10px}
+.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+button{font:inherit;color:#fff;background:linear-gradient(180deg,#059669,#065f46);border:1px solid #10b981;border-radius:12px;padding:10px 14px;touch-action:manipulation}
+button:active{filter:brightness(1.3)}
+button.g{background:#06331d;border-color:var(--bd)}
+input{font:inherit;color:var(--tx);background:#06200f;border:1px solid var(--bd);border-radius:10px;padding:10px;width:100%}
+.hid{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#remote .grid{display:grid;gap:10px}
+.k{height:54px;font-size:17px;padding:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:6px auto}
+.pad button{height:74px;font-size:24px}
+.pad .ok{border-radius:50%;font-size:18px;font-weight:700}
+.three{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:repeat(2,1fr)}
+#ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov .card{width:100%;max-width:360px}
+#pin{font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase}
+</style></head><body>
 
-<section id="pTv">
-  <div class="card">
-    <div class="ch"><h2>Bağlantı</h2><button class="link" id="ctog">Ayarlar</button></div>
-    <div id="cbox" class="stack" hidden style="margin-bottom:10px">
-      <select id="tvb" aria-label="TV markası">
-        <option value="lg">LG / ONVO / Dijitsu (webOS)</option>
-        <option value="gt">Google TV / Android TV</option>
-        <option value="sa">Samsung (Tizen)</option>
-        <option value="ro">Roku TV</option>
-      </select>
-      <input id="tvip" inputmode="decimal" placeholder="TV IP adresi (192.168.1.50)" aria-label="TV IP adresi">
-      <input id="tvmac" placeholder="TV MAC adresi (TV'yi açmak için)" aria-label="MAC adresi">
-      <div id="gtbox" class="stack" hidden>
-        <div class="g2"><input id="gtcode" placeholder="TV'deki kod" maxlength="6" aria-label="Eşleşme kodu"><button id="gtk">Kodu gönder</button></div>
-        <button id="gtp">Google TV ile eşleştir</button>
-      </div>
-    </div>
-    <button class="pwr" id="conn" style="width:100%">Bağlan</button>
-  </div>
+<div id="dev">
+ <h1>📺 TV Kumanda</h1>
+ <div class="sub" id="note">Android TV, Google TV ve LG webOS. Telefon ve TV aynı Wi-Fi'da, TV açık olmalı.</div>
+ <div class="row" style="margin:10px 0"><button onclick="rescan()">🔄 Yeniden ara</button><span class="sub" id="scanst"></span></div>
+ <div id="devs"></div>
+ <div class="card">
+  <b>IP ile bağlan (yedek)</b>
+  <div class="sub" style="margin:4px 0 8px">Cihaz listede çıkmazsa TV'nin IP adresini yaz.</div>
+  <input id="ip" placeholder="192.168.1.20" inputmode="decimal">
+  <select id="ipk" style="margin-top:8px;width:100%;font:inherit;color:#e8fff0;background:#06200f;border:1px solid #1f7a47;border-radius:10px;padding:10px"><option value="atv">Android TV / Google TV</option><option value="lg">LG webOS</option></select>
+  <div class="row" style="margin-top:8px"><button onclick="manual(true)">Eşleştir</button><button class="g" onclick="manual(false)">Bağlan</button></div>
+ </div>
+</div>
 
-  <div class="card">
-    <div class="ch"><h2>Kumanda</h2></div>
-    <div class="g2">
-      <button class="pwr" data-k="on">TV Aç</button>
-      <button class="pwr off" data-k="off">TV Kapat</button>
-    </div>
-    <div class="g3" style="margin-top:10px;grid-template-columns:1fr 1.1fr 1fr">
-      <div class="rock"><button data-k="v+" aria-label="Ses artır">+</button><span>SES</span><button data-k="v-" aria-label="Ses azalt">−</button></div>
-      <div class="stack"><button data-k="mute">Sessiz</button><button data-k="src">Kaynak</button></div>
-      <div class="rock"><button data-k="c+" aria-label="Kanal artır">+</button><span>KANAL</span><button data-k="c-" aria-label="Kanal azalt">−</button></div>
-    </div>
-    <div class="dpad">
-      <span></span><button data-k="up" aria-label="Yukarı">▲</button><span></span>
-      <button data-k="left" aria-label="Sol">◀</button><button data-k="ok" class="ok">OK</button><button data-k="right" aria-label="Sağ">▶</button>
-      <span></span><button data-k="down" aria-label="Aşağı">▼</button><span></span>
-    </div>
-    <div class="g3" style="margin-top:10px"><button data-k="back">Geri</button><button data-k="home">Ana sayfa</button><button data-k="menu">Menü</button></div>
-  </div>
+<div id="remote" class="hid">
+ <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="rname">TV</b><button class="g" onclick="leave()">Ayrıl</button></div>
+ <div class="grid four" style="margin-bottom:10px">
+  <button class="k" data-k="26">⏻</button><button class="k g atvonly" data-k="178">Giriş</button><button class="k g" data-k="176">⚙</button><button class="k g" data-k="164">🔇</button>
+ </div>
+ <div class="pad">
+  <span></span><button class="rep" data-k="19">▲</button><span></span>
+  <button class="rep" data-k="21">◀</button><button class="ok" data-k="23">OK</button><button class="rep" data-k="22">▶</button>
+  <span></span><button class="rep" data-k="20">▼</button><span></span>
+ </div>
+ <div class="grid three" style="margin:10px 0">
+  <button class="k g" data-k="4">◀ Geri</button><button class="k" data-k="3">⌂ Ana</button><button class="k g" data-k="82">☰ Menü</button>
+ </div>
+ <div class="grid two">
+  <div class="card" style="margin:0"><div class="sub" style="text-align:center">Ses</div><div class="grid two" style="margin-top:6px"><button class="k rep" data-k="25">−</button><button class="k rep" data-k="24">+</button></div></div>
+  <div class="card" style="margin:0"><div class="sub" style="text-align:center">Kanal</div><div class="grid two" style="margin-top:6px"><button class="k rep" data-k="167">▼</button><button class="k rep" data-k="166">▲</button></div></div>
+ </div>
+ <div class="grid four" style="margin:10px 0">
+  <button class="k g" data-k="88">⏮</button><button class="k g" data-k="89">⏪</button><button class="k" data-k="85">⏯</button><button class="k g" data-k="90">⏩</button>
+ </div>
+ <div class="grid four">
+  <button class="k g" data-l="https://www.youtube.com" data-lg="youtube.leanback.v4">YouTube</button><button class="k g" data-l="https://www.netflix.com/browse" data-lg="netflix">Netflix</button><button class="k g" data-l="https://app.primevideo.com" data-lg="amazon">Prime</button><button class="k g" data-l="https://www.disneyplus.com" data-lg="com.disney.disneyplus-prod">Disney+</button>
+ </div>
+</div>
 
-  <div class="card">
-    <div class="ch"><h2>Uygulamalar</h2><span><button class="link" id="aed">Düzenle</button><button class="link" id="aadd">+ Ekle</button></span></div>
-    <div class="tiles" id="tiles"></div>
-  </div>
-
-  <div class="card">
-    <div class="ch"><h2>Favori kanallar</h2><button class="link" id="fed">Düzenle</button></div>
-    <div class="chips" id="chips"></div>
-    <div class="add"><input id="fno" inputmode="numeric" placeholder="No" aria-label="Kanal numarası"><input id="fnm" placeholder="Kanal adı (TRT 1)" aria-label="Kanal adı"><button id="fadd">Ekle</button></div>
-  </div>
-</section>
-
-<section id="pAv" hidden>
-  <div class="card">
-    <div class="stage" aria-hidden="true">
-      <div class="glow" id="glow"></div>
-      <svg viewBox="0 0 380 220"><g fill="none" stroke-linecap="round">
-        <line x1="190" y1="0" x2="190" y2="70" stroke="#8a7440" stroke-width="2"/>
-        <path id="r1" d="M128 90c-30 30 -10 70 22 68" stroke-width="11"/>
-        <path id="r2" d="M170 72c-14 40 6 66 20 56c14 10 34 -16 20 -56" stroke-width="11"/>
-        <path id="r3" d="M252 90c30 30 10 70 -22 68" stroke-width="11"/>
-        <ellipse id="b1" cx="150" cy="160" rx="26" ry="17" stroke="none"/><ellipse id="b2" cx="230" cy="160" rx="26" ry="17" stroke="none"/><ellipse id="b3" cx="190" cy="182" rx="28" ry="18" stroke="none"/>
-      </g></svg>
-    </div>
-    <p class="small">Önizleme: gerçek avizeyi yönetmez. Kumanda RF olduğu için telefonla doğrudan kontrol için ek donanım gerekir.</p>
-    <button class="pwr" id="apw" style="width:100%;margin-top:10px">Kapat</button>
-    <div class="g3" style="margin-top:10px">
-      <button data-m="0"><span class="sw" style="background:#f2f6ff"></span>Beyaz</button>
-      <button data-m="1"><span class="sw" style="background:#fff0c9"></span>Günışığı</button>
-      <button data-m="2"><span class="sw" style="background:#ffbf5e"></span>Sarı</button>
-    </div>
-    <div style="margin-top:10px"><label class="small" for="alv">Parlaklık <span id="alvv"></span></label><input id="alv" type="range" min="5" max="100" value="80"></div>
-    <div class="g2"><button id="anight" aria-pressed="false">Gece modu</button><button id="atm">Zamanlayıcı: kapalı</button></div>
-  </div>
-
-  <div class="card">
-    <details>
-      <summary>Kızılötesi (deneysel)</summary>
-      <p class="small" id="irst"></p>
-      <p class="small">Öğrenme modunu açın, bir tuş seçin, taramayı başlatın. Avize tepki verince kaydedin.</p>
-      <div class="g3" id="irkeys" style="margin-top:10px"></div>
-      <button id="irlm" aria-pressed="false" style="width:100%;margin-top:10px">Öğrenme modu</button>
-      <div id="irlearn" class="stack" style="margin-top:10px" hidden>
-        <div class="small" id="irsel">Tuş seçilmedi</div>
-        <input id="iraddr" value="0" aria-label="IR adresi">
-        <div class="g2"><button id="irgo">Taramayı başlat</button><button id="irsave">Tepki verdi, kaydet</button><button id="irprev">◀ önceki</button><button id="irnext">sonraki ▶</button></div>
-        <p class="small" id="irinfo">Komut: –</p>
-      </div>
-    </details>
-  </div>
-</section>
-</main>
-
-<nav><button id="nTv" aria-pressed="true">TV</button><button id="nAv" aria-pressed="false">Avize</button></nav>
-
-<div id="sheet" hidden><div class="sh" id="shc"></div></div>
-<div id="toast" role="status"></div>
+<div id="ov" class="hid"><div class="card">
+ <b id="ovt">TV'ye bağlanılıyor…</b>
+ <div class="sub" id="ovm" style="margin:6px 0 10px"></div>
+ <input id="pin" class="hid" maxlength="6" placeholder="••••••" autocapitalize="characters" autocomplete="off">
+ <div class="row" style="margin-top:10px"><button id="ovok" class="hid" onclick="sendPin()">Gönder</button><button class="g" onclick="closeOv()">Kapat</button></div>
+</div></div>
 
 <script>
-var A=window.Android||null,APPS=[],muted=false,si=0,edit={a:false,f:false},INP=["HDMI_1","HDMI_2","HDMI_3"];
-function $(i){return document.getElementById(i)}
-function gs(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
-function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function lj(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function sj(k,v){ss(k,JSON.stringify(v))}
-var brand=gs("tvbrand","lg");
-function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("show")},2400)}
-function st(t){var p=$("pill");p.textContent=t;p.className="pill"+(/^(Bağlandı|Hazır|Gönderildi)/.test(t)?" ok":"")}
-function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
-function ip(){return $("tvip").value.trim()}
-function needIp(){var v=ip();if(!v){toast("Önce TV IP adresini yaz");$("cbox").hidden=false;return false}ss("tvip",v);ss("tvmac",$("tvmac").value.trim());return true}
-function needApk(){if(!A){toast("Bu özellik yalnızca APK'da çalışır");return false}return true}
-function wol(){var m=$("tvmac").value.trim();ss("tvmac",m);if(A&&m){A.wol(m);toast("Açma sinyali gönderildi")}else toast(m?"Yalnızca APK'da":"MAC adresini yaz")}
+const A=window.Android,$=id=>document.getElementById(id);
+const safe=f=>{try{return JSON.parse(f()||"[]")}catch(e){return[]}};
+let devs={},paired=new Set([...safe(()=>A.paired()),...safe(()=>A.lgPaired())]),last=A.last(),tried=false,state="off",pend=null,leaving=false,curKind="atv";
+const kindName=d=>d.kind==="lg"?"LG webOS":"Android TV / Google TV";
 
-/* ---- marka motorları ---- */
-function lgReq(u,p){if(A)A.lgReq(u,JSON.stringify(p||{}))}
-function lgBtn(n){if(A)A.lgBtn(n)}
-function lgResolve(a){
-  if(a.p&&APPS.length){for(var i=0;i<APPS.length;i++){if(APPS[i].t.toLowerCase().indexOf(a.p)>=0)return APPS[i].id}}
-  return a.id||""
-}
-var GK={"v+":24,"v-":25,mute:164,"c+":166,"c-":167,up:19,down:20,left:21,right:22,ok:23,back:4,home:3,menu:82,src:178,off:26,on:224};
-var SK={"v+":"KEY_VOLUP","v-":"KEY_VOLDOWN",mute:"KEY_MUTE","c+":"KEY_CHUP","c-":"KEY_CHDOWN",up:"KEY_UP",down:"KEY_DOWN",left:"KEY_LEFT",right:"KEY_RIGHT",ok:"KEY_ENTER",back:"KEY_RETURN",home:"KEY_HOME",menu:"KEY_MENU",src:"KEY_SOURCE",off:"KEY_POWER"};
-var RK={"v+":"VolumeUp","v-":"VolumeDown",mute:"VolumeMute","c+":"ChannelUp","c-":"ChannelDown",up:"Up",down:"Down",left:"Left",right:"Right",ok:"Select",back:"Back",home:"Home",menu:"Info",src:"InputHDMI1",off:"PowerOff",on:"PowerOn"};
-var sws=null,sok=false;
-function saGo(){
-  try{if(sws)sws.close()}catch(e){}sok=false;st("Bağlanıyor…");
-  var tk=gs("satok",""),nm=btoa("AvizeKumanda"),us=["ws://"+ip()+":8001","wss://"+ip()+":8002"],i=0;
-  (function nx(){if(i>=us.length){st("Bağlanamadı");return}var d=false;
-    try{sws=new WebSocket(us[i++]+"/api/v2/channels/samsung.remote.control?name="+nm+(tk?"&token="+tk:""))}catch(e){nx();return}
-    sws.onerror=function(){if(!d){d=true;nx()}};sws.onopen=function(){st("TV'de izin ver")};
-    sws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
-      if(m.event==="ms.channel.connect"){d=true;sok=true;st("Bağlandı");if(m.data&&m.data.token)ss("satok",m.data.token)}}})();
-}
-function saKey(c){if(sok)sws.send(JSON.stringify({method:"ms.remote.control",params:{Cmd:"Click",DataOfCmd:c,Option:"false",TypeOfRemote:"SendRemoteKey"}}));else toast("Bağlı değil")}
-function roPost(p){try{fetch("http://"+ip()+":8060/"+p,{method:"POST",mode:"no-cors"}).then(function(){st("Gönderildi")}).catch(function(){st("Bağlanamadı")})}catch(e){st("Bağlanamadı")}}
+function renderDevs(){
+ const L=$("devs");L.innerHTML="";const names=Object.keys(devs);
+ if(!names.length){const d=document.createElement("div");d.className="sub";d.style.margin="10px 2px";d.textContent="Henüz cihaz bulunamadı… TV açık ve aynı Wi-Fi'da mı?";L.appendChild(d);return}
+ names.forEach(n=>{const d=devs[n],c=document.createElement("div");c.className="card";
+  const t=document.createElement("b");t.textContent="📺 "+n;
+  const s=document.createElement("div");s.className="sub";s.style.margin="2px 0 8px";s.textContent=kindName(d)+" · "+d.host+(paired.has(n)?" · eşleşmiş":"");
+  const row=document.createElement("div");row.className="row";
+  const b=document.createElement("button");b.textContent=paired.has(n)?"Bağlan":"Eşleştir";b.onclick=()=>paired.has(n)?connect(d):startPair(d);row.appendChild(b);
+  if(paired.has(n)){const r=document.createElement("button");r.className="g";r.textContent="Yeniden eşleştir";r.onclick=()=>{A.forget(n);A.lgForget(n);paired.delete(n);startPair(d)};row.appendChild(r)}
+  c.append(t,s,row);L.appendChild(c)})}
 
-var E={
- lg:{go:function(){if(needApk())A.lgConnect(ip())},
-  key:function(k){
-    var R={"v+":"audio/volumeUp","v-":"audio/volumeDown","c+":"tv/channelUp","c-":"tv/channelDown",off:"system/turnOff"},B={up:"UP",down:"DOWN",left:"LEFT",right:"RIGHT",ok:"ENTER",back:"BACK",home:"HOME",menu:"MENU"};
-    if(k==="mute"){muted=!muted;lgReq("audio/setMute",{mute:muted})}
-    else if(k==="src"){si=(si+1)%3;lgReq("tv/switchInput",{inputId:INP[si]});toast("Kaynak: "+INP[si].replace("_"," "))}
-    else if(k==="on")wol();else if(R[k])lgReq(R[k]);else if(B[k])lgBtn(B[k])},
-  digit:function(d){lgBtn(d)},enter:function(){lgBtn("ENTER")},
-  app:function(a){var id=lgResolve(a);if(!id){toast("TV'de bulunamadı. + Ekle ile TV'den kaydedin");return}lgReq("system.launcher/launch",{id:id})}},
- gt:{go:function(){if(needApk())A.gtvConnect(ip())},
-  key:function(k){if(GK[k])A.gtvKey(GK[k])},
-  digit:function(d){A.gtvKey(7+(+d))},enter:function(){A.gtvKey(66)},
-  app:function(a){if(a.u)A.gtvLaunch(a.u);else toast("Bu uygulama için bağlantı yok")}},
- sa:{go:saGo,key:function(k){if(k==="on")wol();else if(SK[k])saKey(SK[k])},
-  digit:function(d){saKey("KEY_"+d)},enter:function(){saKey("KEY_ENTER")},
-  app:function(){toast("Samsung'ta uygulama kısayolu desteklenmiyor")}},
- ro:{go:function(){st("Hazır, tuşlara basın")},
-  key:function(k){if(RK[k])roPost("keypress/"+RK[k])},
-  digit:function(d){roPost("keypress/Lit_"+d)},enter:function(){roPost("keypress/Select")},
-  app:function(a){if(a.id)roPost("launch/"+a.id)}}
+function ov(title,msg,pin){$("ov").classList.remove("hid");$("ovt").textContent=title;$("ovm").textContent=msg||"";
+ $("pin").classList.toggle("hid",!pin);$("ovok").classList.toggle("hid",!pin);
+ if(pin){$("pin").maxLength=(pend&&pend.kind==="lg")?8:6;$("pin").placeholder=(pend&&pend.kind==="lg")?"••••••••":"••••••";if(!$("pin").dataset.on){$("pin").value="";$("pin").dataset.on="1";setTimeout(()=>$("pin").focus(),150)}}
+ else delete $("pin").dataset.on}
+function closeOv(){if(pend){A.cancelPair();A.lgCancel()}pend=null;delete $("pin").dataset.on;$("ov").classList.add("hid")}
+
+function startPair(d){pend=d;delete $("pin").dataset.on;ov("TV'ye bağlanılıyor…","");d.kind==="lg"?A.lgPair(d.host,d.name):A.pair(d.host,d.name)}
+function sendPin(){const v=$("pin").value.trim();if(!v)return;(pend&&pend.kind==="lg")?A.lgPin(v):A.pin(v);$("pin").value="";delete $("pin").dataset.on}
+$("pin").addEventListener("input",e=>{const lg=pend&&pend.kind==="lg";e.target.value=lg?e.target.value.replace(/\D/g,""):e.target.value.toUpperCase().replace(/[^0-9A-F]/g,"")});
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")sendPin()});
+
+function connect(d){curKind=d.kind||"atv";$("note").textContent="Bağlanılıyor: "+d.name+"…";d.kind==="lg"?A.lgConnect(d.host,d.name):A.connect(d.host,d.port||6466,d.name)}
+function manual(doPair){const h=$("ip").value.trim();if(!/^[0-9a-fA-F:.]+$/.test(h)){$("note").textContent="Geçerli bir IP yaz.";return}
+ const k=$("ipk").value,d={name:(k==="lg"?"LG TV (":"TV (")+h+")",host:h,port:6466,kind:k};if(doPair){devs[d.name]=d;startPair(d)}else connect(d)}
+function rescan(){devs={};renderDevs();A.scan();A.lgScan()}
+function leave(){leaving=true;A.disconnect();A.lgDisconnect();showDev("Bağlantı kesildi.")}
+function showDev(msg){$("remote").classList.add("hid");$("dev").classList.remove("hid");if(msg)$("note").textContent=msg;renderDevs()}
+window.onBack=function(){if(!$("ov").classList.contains("hid")){closeOv();return true}if(!$("remote").classList.contains("hid")){leave();return true}return false};
+
+const H={
+ device(d){const key=d.name;devs[key]=d;renderDevs();
+  if(!tried&&d.name===last&&paired.has(d.name)&&state==="off"){tried=true;connect(d)}},
+ lost(d){delete devs[d.name];renderDevs()},
+ scan(d){$("scanst").textContent=d.state==="on"?"Aranıyor…":d.state==="error"?d.msg:""},
+ pair(d){
+  if(d.stage==="connecting")ov("TV'ye bağlanılıyor…","");
+  else if(d.stage==="pin")ov("PIN kodunu gir","TV ekranında "+((pend&&pend.kind==="lg")?"8":"6")+" haneli kod görünüyor. "+(d.msg||""),true);
+  else if(d.stage==="prompt")ov("TV'de onay ver",d.msg);
+  else if(d.stage==="verifying")ov("Doğrulanıyor…","");
+  else if(d.stage==="ok"){const p=pend;pend=null;delete $("pin").dataset.on;$("ov").classList.add("hid");if(p){paired.add(p.name);last=p.name;connect(p)}}
+  else if(d.stage==="error"){if(pend){ov("Eşleştirme başarısız",d.msg+". TV açık mı, aynı Wi-Fi'dasın mı?");pend=null}}},
+ conn(d){
+  state=d.state==="ready"?"on":d.state==="connecting"?"busy":"off";
+  if(d.state==="connecting")$("note").textContent="Bağlanılıyor…";
+  else if(d.state==="ready"){$("rname").textContent="📺 "+(d.name||"TV");
+   document.querySelectorAll(".atvonly").forEach(e=>e.style.display=curKind==="lg"?"none":"");
+   $("dev").classList.add("hid");$("remote").classList.remove("hid");leaving=false}
+  else if(!leaving){
+   const m=d.state==="error"?(d.msg||"Bağlanılamadı"):"Bağlantı kapandı";
+   showDev(m+(d.ready?"":". Eşleşme geçersiz olabilir; 'Yeniden eşleştir'i dene."))}}
 };
-function tv(k){if(brand!=="ro"&&brand!=="sa"&&!needApk())return;if((brand==="ro"||brand==="sa")&&!ip()){needIp();return}buzz();E[brand].key(k)}
+window.onAtv=function(ev,j){try{(H[ev]||function(){})(JSON.parse(j))}catch(e){}};
 
-/* ---- uygulamalar ---- */
-var DEF={
- lg:[{n:"YouTube",p:"youtube",id:"youtube.leanback.v4"},{n:"Netflix",p:"netflix",id:"netflix"},{n:"Prime Video",p:"prime",id:"amazon"},{n:"Disney+",p:"disney",id:"com.disney.disneyplus-prod"},{n:"beIN CONNECT",p:"bein"},{n:"Spotify",p:"spotify"}],
- gt:[{n:"YouTube",u:"https://www.youtube.com"},{n:"Netflix",u:"https://www.netflix.com"},{n:"Prime Video",u:"https://app.primevideo.com"},{n:"Disney+",u:"https://www.disneyplus.com"},{n:"Spotify",u:"https://open.spotify.com"}],
- ro:[{n:"YouTube",id:"837"},{n:"Netflix",id:"12"},{n:"Prime Video",id:"13"},{n:"Disney+",id:"291097"}],
- sa:[]
-};
-function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
-function mono(n){var w=n.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9 ]/g,"").split(" ").filter(Boolean);return ((w[0]||"?")[0]+(w[1]?w[1][0]:(w[0]||"")[1]||"")).toUpperCase()}
-function saved(){return (lj("apps",{})[brand]||[])}
-function renderApps(){
-  var box=$("tiles");box.innerHTML="";
-  var all=(DEF[brand]||[]).map(function(a){return {a:a,d:true}}).concat(saved().map(function(a,i){return {a:a,i:i}}));
-  if(!all.length){box.innerHTML='<p class="empty">Henüz uygulama yok. + Ekle ile ekleyin.</p>';return}
-  all.forEach(function(o){
-    var b=document.createElement("button");b.className="tile";
-    b.innerHTML='<span class="mono" style="background:hsl('+hue(o.a.n)+' 55% 42%)">'+mono(o.a.n)+'</span><small></small>';
-    b.lastChild.textContent=o.a.n;
-    if(edit.a&&!o.d){var x=document.createElement("span");x.className="x";x.textContent="×";b.appendChild(x)}
-    b.onclick=function(){
-      if(edit.a){if(!o.d){var m=lj("apps",{});m[brand].splice(o.i,1);sj("apps",m);renderApps()}return}
-      if(brand!=="ro"&&brand!=="sa"&&!needApk())return;buzz();E[brand].app(o.a)};
-    box.appendChild(b)});
-}
-function addApp(o){
-  var m=lj("apps",{});m[brand]=m[brand]||[];
-  var dl=DEF[brand]||[];for(var j=0;j<dl.length;j++){if(dl[j].n.toLowerCase()===o.n.toLowerCase()){toast("Bu uygulama zaten listede");closeSheet();return}}
-  for(var i=0;i<m[brand].length;i++){if(m[brand][i].n===o.n){toast("Zaten ekli");return}}
-  m[brand].push(o);sj("apps",m);renderApps();toast(o.n+" eklendi");closeSheet()}
-function openSheet(h){$("shc").innerHTML=h;$("sheet").hidden=false}
-function closeSheet(){$("sheet").hidden=true}
-$("sheet").onclick=function(e){if(e.target===$("sheet"))closeSheet()};
-function pickerLg(){
-  var h='<div class="ch"><h2>TV\'den uygulama ekle</h2><button class="link" id="shx">Kapat</button></div>';
-  h+='<button class="pwr" id="fgb" style="width:100%;margin-bottom:10px">TV\'de şu an açık olanı kaydet</button>';
-  if(!APPS.length)h+='<p class="empty">Uygulama listesi için önce TV\'ye bağlanın.</p>';
-  else{h+='<input id="aq" placeholder="Ara" style="margin-bottom:10px"><div id="al"></div>'}
-  openSheet(h);$("shx").onclick=closeSheet;
-  $("fgb").onclick=function(){if(needApk()){A.lgFg();toast("TV'de açık uygulama okunuyor…")}};
-  if(APPS.length){var f=function(){var q=$("aq").value.toLowerCase(),l=$("al");l.innerHTML="";
-    APPS.slice().sort(function(a,b){return a.t.localeCompare(b.t)}).filter(function(x){return x.t.toLowerCase().indexOf(q)>=0}).forEach(function(x){
-      var r=document.createElement("button");r.className="row";r.innerHTML='<span class="mono" style="width:34px;height:34px;font-size:.8rem;background:hsl('+hue(x.t)+' 55% 42%)">'+mono(x.t)+'</span><span style="flex:1"></span><span>+</span>';
-      r.children[1].textContent=x.t;r.onclick=function(){addApp({n:x.t,id:x.id})};l.appendChild(r)})};
-    $("aq").oninput=f;f()}
-}
-function pickerManual(){
-  var lab=brand==="gt"?"Uygulama bağlantısı (https://…)":"Uygulama kimliği";
-  openSheet('<div class="ch"><h2>Uygulama ekle</h2><button class="link" id="shx">Kapat</button></div><div class="stack"><input id="mn" placeholder="Ad (beIN CONNECT)"><input id="mv" placeholder="'+lab+'"><button class="pwr" id="mok">Ekle</button></div>');
-  $("shx").onclick=closeSheet;
-  $("mok").onclick=function(){var n=$("mn").value.trim(),v=$("mv").value.trim();if(!n||!v){toast("Ad ve değer gerekli");return}addApp(brand==="gt"?{n:n,u:v}:{n:n,id:v})};
-}
-$("aadd").onclick=function(){if(brand==="lg")pickerLg();else pickerManual()};
-$("aed").onclick=function(){edit.a=!edit.a;$("aed").textContent=edit.a?"Bitti":"Düzenle";renderApps()};
+// tuşlar: basınca gönder, ses/yön/kanal için basılı tutunca tekrarla
+let timer=null;
+function stop(){if(timer){clearInterval(timer);timer=null}}
+const send=k=>curKind==="lg"?A.lgKey(k):A.key(k,3);
+document.querySelectorAll("[data-k]").forEach(b=>{
+ const k=+b.dataset.k,rep=b.classList.contains("rep");
+ b.addEventListener("pointerdown",e=>{e.preventDefault();A.tick();send(k);if(rep){stop();timer=setInterval(()=>send(k),220)}});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop))});
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>{A.tick();curKind==="lg"?A.lgLaunch(b.dataset.lg):A.launch(b.dataset.l)}));
 
-/* ---- favori kanallar ---- */
-function favs(){return lj("favs",[])}
-function renderFavs(){
-  var box=$("chips");box.innerHTML="";var l=favs();
-  if(!l.length){box.innerHTML='<p class="empty">Kanal numarası ve adını yazıp ekleyin.</p>';return}
-  l.forEach(function(f,i){var b=document.createElement("button");b.className="chip";
-    b.innerHTML='<b></b><span></span>';b.children[0].textContent=f.no;b.children[1].textContent=f.name||("Kanal "+f.no);
-    if(edit.f){var x=document.createElement("span");x.className="x";x.textContent="×";b.appendChild(x)}
-    b.onclick=function(){if(edit.f){var m=favs();m.splice(i,1);sj("favs",m);renderFavs();return}goCh(f.no)};
-    box.appendChild(b)});
-}
-function goCh(no){
-  if(brand!=="ro"&&brand!=="sa"&&!needApk())return;buzz();
-  var d=String(no).split(""),i=0;
-  (function n(){if(i<d.length){E[brand].digit(d[i++]);setTimeout(n,300)}else setTimeout(function(){E[brand].enter()},400)})();
-  toast("Kanal "+no);
-}
-$("fadd").onclick=function(){var no=$("fno").value.replace(/\D/g,""),nm=$("fnm").value.trim();if(!no){toast("Kanal numarası yaz");return}
-  var m=favs();m.push({no:no,name:nm});sj("favs",m);$("fno").value="";$("fnm").value="";renderFavs()};
-$("fed").onclick=function(){edit.f=!edit.f;$("fed").textContent=edit.f?"Bitti":"Düzenle";renderFavs()};
-
-/* ---- bağlantı arayüzü ---- */
-window.gtvSay=function(m){
-  if(m.charAt(0)==="@"){var i=m.indexOf(":");evt(m.slice(1,i),m.slice(i+1));return}
-  st(m)};
-function evt(n,j){var p;try{p=JSON.parse(j)}catch(e){return}
-  if(n==="apps"){APPS=(p.apps||[]).map(function(x){return {id:x.id,t:x.t||x.id}});if(!$("sheet").hidden&&$("fgb"))pickerLg()}
-  else if(n==="fg"){var id=p.appId;if(!id){toast("Açık uygulama okunamadı");return}
-    var t=id;for(var i=0;i<APPS.length;i++){if(APPS[i].id===id)t=APPS[i].t}
-    addApp({n:t,id:id})}}
-function sync(){
-  $("tvb").value=brand;$("gtbox").hidden=brand!=="gt";
-  renderApps();renderFavs()}
-$("tvb").onchange=function(){brand=$("tvb").value;ss("tvbrand",brand);st("Bağlı değil");sync()};
-$("ctog").onclick=function(){$("cbox").hidden=!$("cbox").hidden};
-$("conn").onclick=function(){if(needIp())E[brand].go()};
-$("gtp").onclick=function(){if(needApk()&&needIp()){st("Eşleşme başlıyor…");A.gtvPair(ip())}};
-$("gtk").onclick=function(){if(needApk())A.gtvCode($("gtcode").value)};
-document.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){tv(b.dataset.k)}});
-$("tvip").value=gs("tvip","");$("tvmac").value=gs("tvmac","");
-if(!$("tvip").value)$("cbox").hidden=false;
-sync();
-
-/* ---- sekmeler ---- */
-function page(t){$("pTv").hidden=t;$("pAv").hidden=!t;$("nTv").setAttribute("aria-pressed",!t);$("nAv").setAttribute("aria-pressed",t);$("ttl").textContent=t?"Avize":"TV Kumanda"}
-$("nTv").onclick=function(){page(false)};$("nAv").onclick=function(){page(true)};
-
-/* ---- avize önizleme ---- */
-var S=lj("av",{on:true,mode:0,lvl:80,night:false}),COL=["#f2f6ff","#fff0c9","#ffbf5e"],tm=null,left=0;
-function draw(){
-  var lv=S.night?8:S.lvl,c=COL[S.mode],a=S.on?lv/100:0;
-  $("glow").style.opacity=a;$("glow").style.background="radial-gradient(circle,"+c+"cc 0%,"+c+"44 40%,transparent 70%)";
-  ["r1","r2","r3"].forEach(function(i){var e=$(i);e.style.stroke=S.on?c:"#4a4036";e.style.filter=S.on?"drop-shadow(0 0 "+(4+lv/8)+"px "+c+")":"none";e.style.opacity=S.on?.35+.65*a:1});
-  ["b1","b2","b3"].forEach(function(i){var e=$(i);e.style.fill=S.on?c:"#3a3128";e.style.opacity=S.on?.35+.65*a:1});
-  $("apw").textContent=S.on?"Kapat":"Aç";$("apw").className="pwr"+(S.on?"":" off");
-  document.querySelectorAll("[data-m]").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.m===S.mode)});
-  $("anight").setAttribute("aria-pressed",S.night);$("alv").value=S.lvl;$("alv").disabled=S.night;$("alvv").textContent=S.night?"(gece)":S.lvl+"%";
-  sj("av",S)}
-$("apw").onclick=function(){S.on=!S.on;draw()};
-document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){S.mode=+b.dataset.m;S.on=true;draw()}});
-$("alv").oninput=function(){S.lvl=+this.value;S.on=true;draw()};
-$("anight").onclick=function(){S.night=!S.night;S.on=true;draw()};
-var TS=[0,30,60,120],ti=0;
-$("atm").onclick=function(){ti=(ti+1)%TS.length;clearInterval(tm);left=TS[ti]*60;
-  $("atm").textContent="Zamanlayıcı: "+(TS[ti]?TS[ti]+" dk":"kapalı");
-  if(left)tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);S.on=false;ti=0;$("atm").textContent="Zamanlayıcı: kapalı";draw()}},1000)};
-draw();
-
-/* ---- kızılötesi (NEC) ---- */
-var KK=[["on","ON"],["off","OFF"],["ctm","CT−"],["ctp","CT+"],["sec","Section"],["aux","Auxiliary"],["up","▲"],["down","▼"],["left","◀"],["right","▶"],["bulb","Ampul"],["moon","Gece"]];
-var IRC=lj("ircodes",{}),isel=null,ilearn=false,iscan=null,cur=0;
-function nec(a,c){var b=[a&255,(~a)&255,c&255,(~c)&255],p=[9000,4500];b.forEach(function(x){for(var i=0;i<8;i++){p.push(560);p.push((x>>i)&1?1690:560)}});p.push(560);return p}
-function irSend(a,c){if(A&&A.ir){A.ir(38000,nec(a,c).join(","));return true}return false}
-function irShow(){$("irinfo").textContent="Komut: "+cur+" (0x"+cur.toString(16).toUpperCase()+")"}
-function irKeys(){var box=$("irkeys");box.innerHTML="";
-  KK.forEach(function(kv){var b=document.createElement("button");b.textContent=(IRC[kv[0]]?"✓ ":"")+kv[1];b.setAttribute("aria-pressed",ilearn&&isel===kv[0]);
-    b.onclick=function(){if(ilearn){isel=kv[0];$("irsel").textContent="Seçili: "+kv[1];irKeys()}else if(IRC[kv[0]]){if(!irSend(IRC[kv[0]].a,IRC[kv[0]].c))toast("Yalnızca APK'da")}else toast("Önce bu tuşu öğret")};
-    box.appendChild(b)})}
-function irStop(){clearInterval(iscan);iscan=null;$("irgo").textContent="Taramayı başlat"}
-$("irlm").onclick=function(){ilearn=!ilearn;$("irlm").setAttribute("aria-pressed",ilearn);$("irlearn").hidden=!ilearn;if(!ilearn)irStop();irKeys()};
-$("irgo").onclick=function(){if(iscan){irStop();return}if(!isel){toast("Önce bir tuş seç");return}
-  var a=Number($("iraddr").value);if(isNaN(a)){toast("Adres sayı olmalı");return}cur=0;$("irgo").textContent="Durdur";
-  iscan=setInterval(function(){irSend(a,cur);irShow();if(cur>=255){irStop();return}cur++},900)};
-$("irsave").onclick=function(){if(!isel)return;irStop();IRC[isel]={a:Number($("iraddr").value)||0,c:cur};sj("ircodes",IRC);toast("Kaydedildi");irKeys()};
-$("irprev").onclick=function(){irStop();cur=Math.max(0,cur-1);irSend(Number($("iraddr").value)||0,cur);irShow()};
-$("irnext").onclick=function(){irStop();cur=Math.min(255,cur+1);irSend(Number($("iraddr").value)||0,cur);irShow()};
-$("irst").textContent=!A?"APK dışında çalışmaz":(A.hasIr()?"IR vericisi hazır":"Bu telefonda IR vericisi yok");
-irKeys();
-</script>
-</body>
-</html>
+renderDevs();A.scan();A.lgScan();
+</script></body></html>
