@@ -23,4 +23,5 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
 }
